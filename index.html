@@ -116,7 +116,7 @@ const[o,e]=score(g),opp=D.team==='opp',susp=D.type==='susp',gm=D.type==='goal'||
 const row=(l,c)=>`<div class="fr"><span class="fl">${l}</span><div class="fc">${c}</div></div>`;
 const nr=(g.on||[]).map(n=>`<button class="chip ${String(D.nr)===String(n)?'on':''}" data-set="nr" data-v="${n}" style="min-width:52px;font-size:18px">${n}</button>`).join('')+'<button class="chip" data-act="oppadd" aria-label="Gegner hinzufügen">+</button>';
 const gkc=S.players.filter(p=>p.pos==='Tor'&&g.act.includes(p.id)).map(p=>[p.id,p.name]),gsel=curGk(g);let L='';
-const off=!gm,nc=D.type==='goal'||(D.type==='miss'&&D.res==='save'),cellOk=nc||(D.type==='miss'&&D.res==='post');
+const off=!gm,nc=D.type==='goal',cellOk=nc;
 const R=(l,c,o)=>`<div class="fr${o?' off':''}"><span class="fl">${l}</span><div class="fc">${o?c.replace(/<button/g,'<button disabled tabindex="-1"'):c}</div></div>`;
 if(!susp)L+=row('Angriff',chips('team',[['opp','Gegner'],['own','Wir']],D.team))+row('Art',chips('art',ART,D.art));
 L+=row('Ereignis',chips('type',[['goal','Tor'],['loss','Ballverlust'],['miss','Fehlwurf'],['circle','Kreis betreten (Fehler)'],['susp','Strafe']],D.type));
@@ -142,9 +142,9 @@ const c={prov:'provoziert',steal:'gestohlen',tech:'technischer Fehler'}[x.cause]
 function saveEv(){const g=game(),nr=D.nr===undefined||D.nr===''?undefined:Number(D.nr),opp=D.team==='opp',e={id:uid(),t:new Date().toISOString(),min:minute(g),sec:Math.floor(cur(g)),half:g.half||1,team:D.team,art:D.art,type:D.type};
 if(D.type==='circle'){if(opp&&nr!==undefined)e.nr=nr;if(!opp&&D.by)e.by=D.by;if(D.pos)e.pos=D.pos;g.events.push(e);save();D=newDraft(D.team,D.art);msg='';return render()}
 if(D.type==='susp'){const po=D.pt==='own';if(!D.pt||!D.sk||(po?!D.by:nr===undefined)){msg='Bitte bestrafte Seite, Strafe und Spieler bzw. Nummer wählen.';return render()}Object.assign(e,{pt:D.pt,sk:D.sk,art:''});po?e.by=D.by:e.nr=nr;g.events.push(e);save();D=newDraft(D.team,D.art);msg='';return render()}
-if(D.type==='goal'||D.type==='miss'){const miss=D.type==='miss',nc=!miss||D.res==='save',who=opp?nr!==undefined:D.shooter;
+if(D.type==='goal'||D.type==='miss'){const miss=D.type==='miss',nc=!miss,who=opp?nr!==undefined:D.shooter;
  if(!who||!D.zone||(miss&&!D.res)||(nc&&(!D.v||!D.h))){msg=(opp?'Bitte Nummer':'Bitte Torschütze')+', Wurfzone'+(miss?', Wurf-Ergebnis':'')+(nc?' und Wurfziel':'')+' wählen.';return render()}
- e.zone=D.zone;if(D.flag)e.flag=D.flag;if(D.v&&(nc||D.res==='post')){e.v=D.v;e.h=D.h}if(miss)e.res=D.res;if(opp&&curGk(g))e.gk=curGk(g);opp?e.nr=nr:e.shooter=D.shooter}
+ e.zone=D.zone;if(D.flag)e.flag=D.flag;if(nc&&D.v){e.v=D.v;e.h=D.h}if(miss)e.res=D.res;if(opp&&curGk(g))e.gk=curGk(g);opp?e.nr=nr:e.shooter=D.shooter}
 else{if(!D.cause){msg='Bitte die Ursache wählen.';return render()}
  if(D.cause!=='tech'&&(opp?!D.by:nr===undefined)){msg=opp?'Bitte den eigenen Spieler wählen.':'Bitte die gegnerische Nummer eingeben.';return render()}
  e.cause=D.cause;if(D.by)e.by=D.by;if(nr!==undefined)e.nr=nr}
@@ -197,10 +197,10 @@ let B=own?T:T.filter(x=>hit(x)||sv(x));if(!own&&gk!=='all')B=B.filter(x=>x.gk===
 const q=f=>{const s=B.filter(f);return[s.filter(num).length,s.length]},[a,b]=q(()=>1),[a7,b7]=q(x=>zoneOf(x)==='7 m'),[le,ld]=q(x=>x.flag==='leer'),[ko,kd]=q(x=>KON.includes(x.art));
 const kp=(ic,l,v,c)=>`<div class="kt"><span class="ki" style="background:${c}">${ic}</span><div><small>${l}</small><b>${v}</b></div></div>`;
 const court=ZG.map(([z,s,e,r])=>{const[n,d]=q(x=>zoneOf(x)===z);return zcell(n,d,`grid-column:${s}/${e+1};grid-row:${r}`,z)}).join('');
-const goal=VER.map(v=>HOR.map(h=>{const[n,d]=q(x=>x.v===v&&x.h===h);return zcell(n,d,'')}).join('')).join('');
+const GG=B.filter(hit),cn=(v,h)=>GG.filter(x=>x.v===v&&x.h===h).length,mx=Math.max(1,...VER.flatMap(v=>HOR.map(h=>cn(v,h)))),tot=GG.filter(x=>x.v).length,goal=VER.map(v=>HOR.map(h=>{const n=cn(v,h);return`<div class="zc" style="${n?hc(n,mx):''}"><b>${n}</b><small>${tot?pc(n,tot):''}</small></div>`}).join('')).join('');
 const ids=[...new Set(T.map(x=>x.gk).filter(Boolean))],gt=!own&&ids.length?`<table style="margin-top:8px"><tr><th>Torhüter</th><th class="n">Torwürfe</th><th class="n">Paraden</th><th class="n">Quote</th></tr>${ids.map(i=>{const s=T.filter(x=>x.gk===i&&(hit(x)||sv(x))),p=s.filter(sv).length;return`<tr><td>${esc(pn(i))}</td><td class="n">${s.length}</td><td class="n">${p}</td><td class="n">${pc(p,s.length)}</td></tr>`}).join('')}</table>`:'';
 return`<section class="wb"><h2 class="wt">${own?'Trefferquote':'Torhüterquote'} nach Wurfpositionen</h2><div class="kp">${kp('⚽',own?'Anzahl Würfe':'Anzahl Torwürfe',b,'#1f3a6e')}${kp(own?'🎯':'🧤',own?'Trefferquote':'Paraden',pc(a,b),'#5b7fbf')}${kp('🥅','7m',b7,'#8fb0e6')}${kp(own?'🎯':'🧤',own?'7m Effizienz':'7m Paraden',pc(a7,b7),'#14213d')}</div>
-<div class="wr"><div><div class="wg">${goal}</div><small class="muted">Wurfziel: hoch/halbhoch/unten × kurz/zentral/lang (Quote und Tore bzw. Paraden/Würfe)</small></div><div class="wc">${court}</div></div>
+<div class="wr"><div><div class="wg">${goal}</div><small class="muted">${own?'Tore':'Gegentore'} nach Wurfziel (Anzahl und Anteil): hoch/halbhoch/unten × kurz/zentral/lang</small></div><div class="wc">${court}</div></div>
 <div class="wf">${zcell(le,ld,'','Leeres Tor')}<div class="zc"><i>Block</i><b>${T.filter(x=>x.res==='block').length}</b><small>geblockt</small></div>${zcell(ko,kd,'','Konter')}</div>${gt}</section>`}
 function plTab(t,ev){const own=t==='own',E=ev.filter(x=>x.team===t&&['goal','miss','circle'].includes(x.type)),key=x=>own?(x.type==='circle'?x.by:x.shooter):x.nr,ids=[...new Set(E.map(key).filter(k=>k!==undefined&&k!==''))];
 const rows=ids.map(k=>{const s=E.filter(x=>key(x)===k),G=s.filter(x=>x.type==='goal').length,M=s.filter(x=>x.type==='miss'),c=r=>M.filter(x=>x.res===r).length;return{n:own?pn(k):'Nr. '+k,G,W:G+M.length,r:[c('save'),c('post'),c('off'),c('block'),s.filter(x=>x.type==='circle').length]}}).sort((a,b)=>b.G-a.G||b.W-a.W);

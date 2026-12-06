@@ -10,4 +10,4 @@ Daten liegen im Speicher des iPads. Regelmäßig "In Dateien sichern" (Spiele-Ta
 
 Am Computer: index.html direkt im Browser öffnen (ohne Offline-Installation).
 
-Neue Version: Dateien ersetzen und in sw.js "handball-v8" hochzählen (z. B. handball-v9).
+Neue Version: Dateien ersetzen und in sw.js "handball-v9" hochzählen (z. B. handball-v10).
